@@ -1,9 +1,13 @@
 # expo-app-functions
 
-Let AI agents (like Gemini) use your Expo / React Native app. You declare actions in TypeScript and write handlers in JS, and this library turns them into **Android AppFunctions** that agents can discover and call, even when your app isn't open.
+**Let AI agents use your app.** Expose typed actions from your Expo / React Native app to Gemini and other Android AI agents through [Android AppFunctions](https://developer.android.com/ai/appfunctions).
 
-> **Status: early preview (0.1.0).** AppFunctions itself is in preview on Android, so expect changes. See [Status](#status).
+> ⚠️ **Experimental (v0.1).** Needs Android 16+ and Expo SDK 58. APIs may change.
 
+- **Write TypeScript, not Kotlin.** Declare functions with a small schema; the config plugin generates the Kotlin service on prebuild.
+- **Fully typed handlers.** Params and results are inferred from the schema and validated at runtime.
+- **Works with the app closed.** Agent calls start React Native in the background (headless JS).
+- **Built-in self-test.** Call your own functions through Android's real `AppFunctionManager`, with no agent needed.
 ```ts
 // "Hey Gemini, add a note called Buy milk"  →  your JS handler runs
 implementAppFunction(createNote, async ({ title, body }) => {
