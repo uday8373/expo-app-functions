@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "AppFunctions Notes",
+    "slug": "expo-app-functions-example",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.erexsoftwares.appfunctionsnotes"
+    },
+    "plugins": [
+      ["expo-app-functions", { "schema": "./appfunctions.schema.ts" }]
+    ]
+  }
+}

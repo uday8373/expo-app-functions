@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.appfunctions'
+version = '0.1.0'
+
+// AppFunctions requires compileSdk 37 and AGP 9.1+ (see README "Requirements").
+def appFunctionsVersion = project.findProperty('expoAppFunctions.appfunctionsVersion') ?: '1.0.0-rc01'
+
+android {
+  namespace "expo.modules.appfunctions"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // `api` so the app module sees AppFunctionService and the annotations
+  // used by the generated code.
+  api "androidx.appfunctions:appfunctions:${appFunctionsVersion}"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"
+}

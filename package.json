@@ -1,0 +1,63 @@
+{
+  "name": "expo-app-functions",
+  "version": "0.1.0",
+  "description": "Expose actions from your Expo / React Native app to AI agents (Gemini and others) through Android AppFunctions.",
+  "main": "build/index.js",
+  "types": "build/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./schema": {
+      "types": "./build/schema.d.ts",
+      "default": "./build/schema.js"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "expo-app-functions": "plugin/build/cli.js"
+  },
+  "files": [
+    "build",
+    "plugin/build",
+    "android",
+    "!android/build",
+    "app.plugin.js",
+    "expo-module.config.json",
+    "!plugin/build/__tests__"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p plugin/tsconfig.json",
+    "clean": "rm -rf build plugin/build",
+    "test": "npm run build && node --test plugin/build/__tests__/*.test.js",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "android",
+    "appfunctions",
+    "ai-agents",
+    "gemini",
+    "mcp"
+  ],
+  "author": "Uday (https://linkedin.com/in/uday8373)",
+  "license": "MIT",
+  "dependencies": {
+    "@expo/config-plugins": "^58.0.14",
+    "jiti": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "expo-modules-core": "^58.2.0",
+    "react-native": "0.88.1",
+    "typescript": "~5.9.0"
+  },
+  "peerDependencies": {
+    "expo": ">=58.0.0",
+    "react-native": "*"
+  }
+}
