@@ -18,6 +18,9 @@ android {
 }
 
 dependencies {
+  // React Native APIs used by HeadlessRunner (ReactHost, HeadlessJsTaskContext).
+  // Versionless: the React Native Gradle plugin resolves it to the app's version.
+  implementation "com.facebook.react:react-android"
   // `api` so the app module sees AppFunctionService and the annotations
   // used by the generated code.
   api "androidx.appfunctions:appfunctions:${appFunctionsVersion}"
