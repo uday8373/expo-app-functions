@@ -1,6 +1,8 @@
 import { AppRegistry, Platform } from 'react-native';
 
-import NativeModule, { InvokeEvent } from './ExpoAppFunctionsModule';
+import NativeModule, { InvokeEvent, NativeSelfTestResult } from './ExpoAppFunctionsModule';
+
+export type { NativeSelfTestResult };
 import { AppFunctionSchema, Infer, Shape, checkShape } from './schema';
 
 export * from './schema';
@@ -53,6 +55,27 @@ export async function testAppFunction(functionId: string, params: unknown): Prom
 /** Whether this device can expose AppFunctions (Android 16+ with the module linked). */
 export function isAppFunctionsSupported(): boolean {
   return Platform.OS === 'android' && !!NativeModule && NativeModule.isSupported();
+}
+
+/**
+ * Lists the AppFunction IDs Android has registered for this app.
+ * Uses the real system index, so it confirms the build and manifest are right.
+ */
+export async function listRegisteredFunctions(): Promise<string[]> {
+  if (!NativeModule) return [];
+  return NativeModule.listRegisteredFunctions();
+}
+
+/**
+ * Calls one of this app's functions through Android's AppFunctionManager,
+ * the same path an AI agent uses (system → generated Kotlin → bridge → your JS).
+ */
+export async function runNativeSelfTest(
+  functionName: string,
+  params: Record<string, unknown> = {}
+): Promise<NativeSelfTestResult> {
+  if (!NativeModule) return { ok: false, error: 'Native module not available' };
+  return NativeModule.selfTest(functionName, JSON.stringify(params));
 }
 
 async function run(functionId: string, params: unknown): Promise<unknown> {

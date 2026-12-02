@@ -71,27 +71,27 @@ function dataClass(name: string, shape: Shape, indent = '') {
   return `@AppFunctionSerializable(isDescribedByKDoc = true)\ndata class ${name}(\n${fields}\n)`;
 }
 
-function toJsonLines(shape: Shape, source: string) {
+function toJsonLines(shape: Shape) {
   return Object.entries(shape).map(([key, def]) => {
-    const value = def.kind === 'stringList' ? `JSONArray(${source}.${key})` : `${source}.${key}`;
     if (def.isOptional) {
-      const inner = def.kind === 'stringList' ? `JSONArray(it)` : 'it';
-      return `      ${source}.${key}?.let { put("${key}", ${inner}) }`;
+      const inner = def.kind === 'stringList' ? 'JSONArray(it)' : 'it';
+      return `      ${key}?.let { put("${key}", ${inner}) }`;
     }
+    const value = def.kind === 'stringList' ? `JSONArray(${key})` : key;
     return `      put("${key}", ${value})`;
   });
 }
 
 function fromJsonExpr(key: string, def: FieldDef) {
   const getter: Record<FieldKind, string> = {
-    string: `json.getString("${key}")`,
-    int: `json.getInt("${key}")`,
-    double: `json.getDouble("${key}")`,
-    boolean: `json.getBoolean("${key}")`,
-    stringList: `json.getJSONArray("${key}").let { a -> List(a.length()) { i -> a.getString(i) } }`,
+    string: `resultJson.getString("${key}")`,
+    int: `resultJson.getInt("${key}")`,
+    double: `resultJson.getDouble("${key}")`,
+    boolean: `resultJson.getBoolean("${key}")`,
+    stringList: `resultJson.getJSONArray("${key}").let { a -> List(a.length()) { i -> a.getString(i) } }`,
   };
   const expr = getter[def.kind];
-  return def.isOptional ? `if (json.isNull("${key}")) null else ${expr}` : expr;
+  return def.isOptional ? `if (resultJson.isNull("${key}")) null else ${expr}` : expr;
 }
 
 /** Generates the Kotlin AppFunctionService source for all schemas. */
@@ -102,22 +102,24 @@ export function generateKotlin(schemas: AppFunctionSchema[], packageName: string
   for (const s of schemas) {
     const hasParams = Object.keys(s.params).length > 0;
     const hasReturns = Object.keys(s.returns).length > 0;
-    const paramsClass = `${pascal(s.id)}Params`;
     const resultClass = `${pascal(s.id)}Result`;
 
-    if (hasParams) classes.push(dataClass(paramsClass, s.params));
     if (hasReturns) classes.push(dataClass(resultClass, s.returns));
 
     const kdoc = [`  /**`, `   * ${kdocText(s.description)}`];
-    if (hasParams) kdoc.push(`   *`, `   * @param params The input for this action.`);
+    if (hasParams || hasReturns) kdoc.push(`   *`);
+    for (const [key, def] of Object.entries(s.params)) {
+      kdoc.push(`   * @param ${key} ${kdocText(def.description)}`);
+    }
     if (hasReturns) kdoc.push(`   * @return ${kdocText(s.returnsDescription ?? 'The result of this action.')}`);
     kdoc.push(`   */`);
 
-    const signature = hasParams ? `params: ${paramsClass}` : '';
+    const paramList = Object.entries(s.params).map(
+      ([key, def]) => `    ${key}: ${kotlinType(def)}${def.isOptional ? ' = null' : ''},`
+    );
+    const signature = hasParams ? `\n${paramList.join('\n')}\n  ` : '';
     const returnType = hasReturns ? resultClass : 'Unit';
-    const jsonBody = hasParams
-      ? `JSONObject().apply {\n${toJsonLines(s.params, 'params').join('\n')}\n    }`
-      : 'JSONObject()';
+    const jsonBody = hasParams ? `JSONObject().apply {\n${toJsonLines(s.params).join('\n')}\n    }` : 'JSONObject()';
 
     const resultLines = hasReturns
       ? [
@@ -125,14 +127,14 @@ export function generateKotlin(schemas: AppFunctionSchema[], packageName: string
           ...Object.entries(s.returns).map(([key, def]) => `      ${key} = ${fromJsonExpr(key, def)},`),
           `    )`,
         ]
-      : [`    json.length() // result ignored`];
+      : [`    resultJson.length() // result ignored`];
 
     methods.push(
       [
         ...kdoc,
         `  @AppFunctionDeclaration(isDescribedByKDoc = true)`,
         `  suspend fun ${s.id}(${signature}): ${returnType} {`,
-        `    val json = AppFunctionsBridge.invoke(applicationContext, "${s.id}", ${jsonBody.replace(/\n/g, '\n  ')})`,
+        `    val resultJson = AppFunctionsBridge.invoke(applicationContext, "${s.id}", ${jsonBody})`,
         ...resultLines,
         `  }`,
       ].join('\n')

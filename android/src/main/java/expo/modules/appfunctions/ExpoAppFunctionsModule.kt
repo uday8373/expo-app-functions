@@ -2,6 +2,7 @@ package expo.modules.appfunctions
 
 import android.os.Build
 import android.os.Bundle
+import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -33,6 +34,16 @@ class ExpoAppFunctionsModule : Module() {
 
     Function("rejectCall") { callId: String, code: String, message: String ->
       AppFunctionsBridge.reject(callId, code, message)
+    }
+
+    AsyncFunction("listRegisteredFunctions") Coroutine { ->
+      val context = appContext.reactContext ?: throw IllegalStateException("No React context")
+      SelfTest.listFunctions(context)
+    }
+
+    AsyncFunction("selfTest") Coroutine { functionName: String, paramsJson: String ->
+      val context = appContext.reactContext ?: throw IllegalStateException("No React context")
+      SelfTest.execute(context, functionName, paramsJson)
     }
   }
 

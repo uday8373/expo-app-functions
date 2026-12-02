@@ -44,13 +44,13 @@ test('loads a TypeScript schema file', () => {
 test('generates Kotlin with params, results and KDoc', () => {
   const kt = generateKotlin(loadSchemas(writeFixture(NOTES)), 'com.example.notes.appfunctions');
   assert.match(kt, /package com\.example\.notes\.appfunctions/);
-  assert.match(kt, /data class CreateNoteParams\(/);
-  assert.match(kt, /\/\*\* Title of the note \*\/\n  val title: String,/);
-  assert.match(kt, /val body: String\? = null,/);
-  assert.match(kt, /val tags: List<String>\? = null,/);
-  assert.match(kt, /suspend fun createNote\(params: CreateNoteParams\): CreateNoteResult \{/);
-  assert.match(kt, /params\.tags\?\.let \{ put\("tags", JSONArray\(it\)\) \}/);
-  assert.match(kt, /pinned = json\.getBoolean\("pinned"\),/);
+  assert.doesNotMatch(kt, /CreateNoteParams/);
+  assert.match(kt, /@param title Title of the note/);
+  assert.match(kt, /suspend fun createNote\(\n    title: String,\n    body: String\? = null,\n    tags: List<String>\? = null,\n  \): CreateNoteResult \{/);
+  assert.match(kt, /put\("title", title\)/);
+  assert.match(kt, /tags\?\.let \{ put\("tags", JSONArray\(it\)\) \}/);
+  assert.match(kt, /\/\*\* ID of the new note \*\/\n  val id: String,/);
+  assert.match(kt, /pinned = resultJson\.getBoolean\("pinned"\),/);
   assert.match(kt, /@return The created note\./);
   assert.match(kt, /suspend fun countNotes\(\): CountNotesResult \{/);
   assert.match(kt, /suspend fun clearCache\(\): Unit \{/);

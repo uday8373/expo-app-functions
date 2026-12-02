@@ -17,7 +17,19 @@ declare class ExpoAppFunctionsNativeModule extends NativeModule<Events> {
   markJsReady(): void;
   resolveCall(callId: string, resultJson: string): void;
   rejectCall(callId: string, code: string, message: string): void;
+  listRegisteredFunctions(): Promise<string[]>;
+  selfTest(functionName: string, paramsJson: string): Promise<NativeSelfTestResult>;
 }
+
+export type NativeSelfTestResult = {
+  ok: boolean;
+  functionId?: string;
+  elapsedMs?: number;
+  result?: string;
+  errorType?: string;
+  error?: string;
+  registered?: string[];
+};
 
 /** Null on iOS, web, or when the native module isn't linked (e.g. Expo Go). */
 export default requireOptionalNativeModule<ExpoAppFunctionsNativeModule>('ExpoAppFunctions');
